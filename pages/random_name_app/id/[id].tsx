@@ -261,7 +261,7 @@ const RandomNameApp: React.FC = () => {
   //以上、新フォントサイズ計算のdisplayBehindNameDisplayの高さを計算する。
 
   const showRandomName = useCallback(() => {
-    if (!nameDisplay.current) return;
+    if (!nameDisplay.current || !remainingNames.length) return;
 
     const randomName =
       remainingNames[Math.floor(Math.random() * remainingNames.length)];
@@ -311,28 +311,16 @@ const RandomNameApp: React.FC = () => {
   };
 
   const startNameDisplay = useCallback(() => {
+    if (!isTiming || !remainingNames.length) return;
     if (!isShowingName) {
       setIsShowingName(true);
       intervalId.current = window.setInterval(showRandomName, 16);
     }
 
     if (remainingNames.length === 1) {
-      if (isMobile()) {
-        setModalsOpen2(true);
-      } else {
-        const message = "最後の1人になりました。はじめからにしますか？";
-        const shouldReload = confirm(message);
-        if (shouldReload) {
-          setRemainingNames(originalNames);
-          setSelectedNameList([]);
-          if (intervalId.current !== null) {
-            clearInterval(intervalId.current);
-          }
-          setIsShowingName(false);
-        }
-      }
+      setModalsOpen2(true);
     }
-  }, [showRandomName, remainingNames.length, isShowingName, originalNames]);
+  }, [showRandomName, remainingNames.length, isShowingName, isTiming]);
 
   const forModalsConfirmRestart = () => {
     setRemainingNames(originalNames);
@@ -352,19 +340,9 @@ const RandomNameApp: React.FC = () => {
     console.log("2", lastName);
     setLastName(lastName);
 
-    if (isMobile()) {
-      lastName && setModalsOpen1(true);
-    } else {
-      const shouldRemove = confirm(
-        `${lastName}を抽選済みリストに移動しますか？`
-      );
-      if (shouldRemove && lastName) {
-        setSelectedNameList([...selectedNameList, lastName]);
-        setRemainingNames(remainingNames.filter((name) => name !== lastName));
-      }
-      setIsTiming(true);
-    }
-  }, [remainingNames, selectedNameList]);
+    if (lastName) setModalsOpen1(true);
+    setIsTiming(true);
+  }, []);
 
   //isNewLineChecked がtrueの場合
   const moveLastName_newLine = useCallback(() => {
@@ -396,21 +374,9 @@ const RandomNameApp: React.FC = () => {
       setLastName(sharedVariable);
     }
 
-    if (isMobile()) {
-      sharedVariable && setModalsOpen1(true);
-    } else {
-      const shouldRemove = confirm(
-        `${sharedVariable}を抽選済みリストに移動しますか？`
-      );
-      if (shouldRemove && sharedVariable) {
-        setSelectedNameList([...selectedNameList, sharedVariable]);
-        setRemainingNames(
-          remainingNames.filter((name) => name !== sharedVariable)
-        );
-      }
-      setIsTiming(true);
-    }
-  }, [remainingNames, selectedNameList, namesWithIds]);
+    if (sharedVariable) setModalsOpen1(true);
+    setIsTiming(true);
+  }, [namesWithIds]);
 
   const stopNameDisplay = useCallback(() => {
     if (isShowingName) {
@@ -435,12 +401,11 @@ const RandomNameApp: React.FC = () => {
       setSelectedNameList([...selectedNameList, lastName]);
       setRemainingNames(remainingNames.filter((name) => name !== lastName));
     }
-    setIsTiming(true);
   };
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Enter" && !modalsOpen1 && !modalsOpen2) {
+      if (event.key === "Enter" && !event.repeat && !modalsOpen1 && !modalsOpen2) {
         if (isShowingName) {
           stopNameDisplay();
         } else {
