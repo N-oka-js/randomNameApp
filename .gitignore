@@ -37,3 +37,8 @@ next-env.d.ts
 pages/random_name_app/fixing.tsx
 .gitignore
 
+# Additional secret and generated file patterns
+.env.*
+!.env.example
+/dist/
+*.log

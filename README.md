@@ -30,4 +30,9 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Development and release workflow
 
+This project uses `feature/*` or `fix/*` → `test` (Vercel Preview) → `main` (Production, after explicit owner approval).
+
+- [AI development rules (AGENTS.md)](AGENTS.md)
+- [Vercel setup and release guide](docs/setup-vercel.md)

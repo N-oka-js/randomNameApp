@@ -1,0 +1,20 @@
+name: Release source guard
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+permissions: {}
+jobs:
+  release-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify source is this repository's test branch
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          if [ "$HEAD_REF" != test ] || [ "$HEAD_REPO" != "$BASE_REPO" ]; then
+            echo 'Production PRs must originate from the test branch of this repository.'
+            exit 1
+          fi
