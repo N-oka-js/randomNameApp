@@ -1,11 +1,8 @@
 import Link from "next/link";
-import { Inter } from "next/font/google";
 import { useEffect, useState } from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import Image from "next/image";
-
-const inter = Inter({ subsets: ["latin"] });
 
 export default function Home() {
   const router = useRouter();
