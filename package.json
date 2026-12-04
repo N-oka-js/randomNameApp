@@ -40,5 +40,8 @@
     "postcss": "^8.4.23",
     "prettier": "^2.8.8",
     "tailwindcss": "^3.3.2"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }
