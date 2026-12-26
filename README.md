@@ -30,4 +30,35 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Development and release workflow
 
+This project uses `feature/*` or `fix/*` → `test` (Vercel Preview) → `main` (Production, after explicit owner approval).
+
+- [AI development rules (AGENTS.md)](AGENTS.md)
+- [Vercel setup and release guide](docs/setup-vercel.md)
+
+## Regression tests
+
+The Playwright tests verify the primary browser flows with fictional names:
+creating and editing a list, preserving it after reloading, excluding a name,
+drawing without duplicates (including the final name), canceling a result and
+drawing again, tapping to draw in an emulated Android/Chromium viewport,
+and checking that group assignment shows each eligible name exactly once.
+
+```bash
+npm ci
+npx playwright install chromium
+npm run test:e2e
+```
+
+On Linux, add `--with-deps` when browser system libraries are missing.
+The test runner starts a local Next.js server on port 3100 and uses a fresh
+browser context per test. It does not access the production site or actual
+student lists. To run against a local production build, run `npm run build`
+followed by `CI=1 npm run test:e2e` (bash).
+
+GitHub Actions runs lint, TypeScript checking, the production build, and the
+Chromium E2E suite on PRs targeting `test` and `main`. Failure screenshots and
+traces are saved for three days. These checks guard behavior, but do not
+guarantee visual quality or real-device Safari compatibility. Manual preview
+verification remains necessary before release.
