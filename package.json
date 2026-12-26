@@ -8,7 +8,8 @@
     "postbuild": "next-sitemap",
     "start": "next start",
     "lint": "next lint",
-    "format": "prettier --write pages"
+    "format": "prettier --write pages",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@headlessui/react": "^1.7.14",
@@ -32,6 +33,7 @@
     "uuid": "^9.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@types/js-cookie": "^3.0.3",
     "@types/react-beautiful-dnd": "^13.1.4",
     "@types/uuid": "^9.0.1",

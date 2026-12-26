@@ -12,7 +12,7 @@
 
 ## このアプリの確認手順
 - 依存関係は package-lock.json に従い `npm ci` でインストールする。
-- `npm run lint`、`npx tsc --noEmit`、`npm run build` を実行する。現時点で専用のテストスクリプトはないため、必要に応じて手動確認を行う。
+- `npm run lint`、`npx tsc --noEmit`、`npm run build` を実行する。さらに `npm run test:e2e` で主要なブラウザ操作を確認する。初回は `npx playwright install chromium` が必要。実機確認を省略せず、テストの期待値は既存の仕様に基づいて維持する。失敗時は実装の不具合かテスト自体の問題かを調査し、失敗を隠すためだけの期待値の変更・無効化・スキップは禁止。
 - 既存の Next.js Pages Router、ロックファイル、サイトマップ設定を維持する。フレームワークや依存関係の更新は別タスクとする。
 
 ## Vercel
