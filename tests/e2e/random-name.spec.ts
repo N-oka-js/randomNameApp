@@ -1,4 +1,4 @@
-import { test, expect, devices, type Page } from "@playwright/test";
+import { test, expect, devices, type Locator, type Page } from "@playwright/test";
 
 const names = ["テスト甲", "テスト乙", "テスト丙", "テスト丁"];
 const homePath = "/random_name_app/home";
@@ -34,6 +34,32 @@ async function startBingo(page: Page) {
   await expect(page).toHaveURL(/\/random_name_app\/id\/[^/]+$/);
 }
 
+// PCでは実際のキー操作で選択・確定し、タッチ操作も従来どおり確認する。
+async function chooseDialog(
+  page: Page,
+  dialog: Locator,
+  input: "keyboard" | "touch",
+  accept: boolean
+) {
+  const yes = dialog.getByRole("button", { name: "はい" });
+  const no = dialog.getByRole("button", { name: "いいえ" });
+  if (input === "touch") {
+    await (accept ? yes : no).tap();
+    return;
+  }
+
+  await expect(yes).toBeFocused();
+  if (!accept) {
+    await page.keyboard.press("ArrowLeft");
+    await expect(no).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(yes).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(no).toBeFocused();
+  }
+  await page.keyboard.press("Enter");
+}
+
 async function confirmDraw(
   page: Page,
   input: "keyboard" | "touch",
@@ -60,7 +86,7 @@ async function confirmDraw(
     .filter({ hasText: "最後の1人になりました。" });
   if (lastCandidate) {
     await expect(restart.getByRole("button", { name: "いいえ" })).toBeVisible();
-    await restart.getByRole("button", { name: "いいえ" }).click();
+    await chooseDialog(page, restart, input, false);
     await expect(
       restart.getByRole("button", { name: "いいえ" })
     ).not.toBeVisible();
@@ -75,9 +101,7 @@ async function confirmDraw(
   const result = await dialog.locator("p").innerText();
   const match = result.match(/^\{(.+)\}を抽選済みリストに移動しますか？$/);
   expect(match).not.toBeNull();
-  await dialog
-    .getByRole("button", { name: accept ? "はい" : "いいえ" })
-    .click();
+  await chooseDialog(page, dialog, input, accept);
   await expect(dialog.locator("p")).not.toBeVisible();
   return match![1];
 }
