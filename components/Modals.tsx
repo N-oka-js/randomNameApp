@@ -19,13 +19,13 @@ export default function Modals({
   const yesButtonRef = useRef<HTMLButtonElement>(null);
   const noButtonRef = useRef<HTMLButtonElement>(null);
 
-  // PCでは右側の「はい」、左側の「いいえ」を矢印キーで選択する。
+  // 横並び・縦並びとも、左/下は「いいえ」、右/上は「はい」に固定する。
   // Enter確定、Tab移動、タッチ操作はボタン本来の挙動に任せる。
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "ArrowLeft") {
+    if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
       event.preventDefault();
       noButtonRef.current?.focus();
-    } else if (event.key === "ArrowRight") {
+    } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
       event.preventDefault();
       yesButtonRef.current?.focus();
     }

@@ -50,10 +50,23 @@ async function chooseDialog(
 
   await expect(yes).toBeFocused();
   if (!accept) {
+    // 同じ矢印キーの連続押下でも、対応する選択肢に固定される。
+    await page.keyboard.press("ArrowDown");
+    await expect(no).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(no).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(yes).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(yes).toBeFocused();
     await page.keyboard.press("ArrowLeft");
     await expect(no).toBeFocused();
     await page.keyboard.press("ArrowRight");
     await expect(yes).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(yes).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(no).toBeFocused();
     await page.keyboard.press("ArrowLeft");
     await expect(no).toBeFocused();
   }
@@ -63,7 +76,8 @@ async function chooseDialog(
 async function confirmDraw(
   page: Page,
   input: "keyboard" | "touch",
-  accept: boolean
+  accept: boolean,
+  dialogInput = input
 ) {
   const start = page.getByText(
     input === "keyboard" ? "Enterキーでスタート!!" : "タッチでスタート!!",
@@ -86,7 +100,7 @@ async function confirmDraw(
     .filter({ hasText: "最後の1人になりました。" });
   if (lastCandidate) {
     await expect(restart.getByRole("button", { name: "いいえ" })).toBeVisible();
-    await chooseDialog(page, restart, input, false);
+    await chooseDialog(page, restart, dialogInput, false);
     await expect(
       restart.getByRole("button", { name: "いいえ" })
     ).not.toBeVisible();
@@ -101,7 +115,7 @@ async function confirmDraw(
   const result = await dialog.locator("p").innerText();
   const match = result.match(/^\{(.+)\}を抽選済みリストに移動しますか？$/);
   expect(match).not.toBeNull();
-  await chooseDialog(page, dialog, input, accept);
+  await chooseDialog(page, dialog, dialogInput, accept);
   await expect(dialog.locator("p")).not.toBeVisible();
   return match![1];
 }
@@ -170,7 +184,7 @@ test("結果をキャンセルしてもリストは変わらず、再抽選を�
   );
 });
 
-test("スマホ相当のタップ操作でも抽選結果を確定できる", async ({
+test("スマホ縦表示でキー操作のキャンセルとタップ操作の確定ができる", async ({
   page,
   browser,
   baseURL,
@@ -188,6 +202,10 @@ test("スマホ相当のタップ操作でも抽選結果を確定できる", as
     const phone = await mobile.newPage();
     await phone.goto(page.url());
     await expect(candidates(phone)).toHaveText(names.join(" "));
+    // スマホ縦表示ではタップで抽選し、外付けキーボード相当の操作でキャンセル。
+    await confirmDraw(phone, "touch", false, "keyboard");
+    await expect(candidates(phone)).toHaveText(names.join(" "));
+    await expect(selected(phone)).toHaveText("");
     const result = await confirmDraw(phone, "touch", true);
     await expect(selected(phone)).toHaveText(result);
     await expect(candidates(phone)).toHaveText(
