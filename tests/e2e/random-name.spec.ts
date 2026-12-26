@@ -152,6 +152,55 @@ test("PCのEnter操作で確定した名前は重複せず、最後の1人まで
   expect([...drawn].sort()).toEqual([...names].sort());
 });
 
+test("Enter長押しで抽選が停止・確定されず、改めて押すと一度だけ確定できる", async ({
+  page,
+}) => {
+  await createList(page);
+  await startBingo(page);
+  const start = page.getByText("Enterキーでスタート!!", { exact: true });
+  const stop = page.getByText("Enterキーでストップ!!", { exact: true });
+  const dialog = page
+    .getByRole("dialog")
+    .filter({ hasText: "を抽選済みリストに移動しますか？" });
+  const yes = dialog.getByRole("button", { name: "はい" });
+
+  // Playwrightでは同じキーをupせずにdownするとrepeat付きのkeydownになる。
+  await expect(start).toBeVisible();
+  await page.keyboard.down("Enter");
+  await expect(stop).toBeVisible();
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await expect(stop).toBeVisible();
+  await page.keyboard.up("Enter");
+
+  // 停止時の長押しで確認モーダルが意図せず確定されない。
+  await page.keyboard.down("Enter");
+  await expect(yes).toBeFocused();
+  const result = (await dialog.locator("p").innerText()).match(
+    /^\{(.+)\}を抽選済みリストに移動しますか？$/
+  );
+  expect(result).not.toBeNull();
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  await expect(selected(page)).toHaveText("");
+  await expect(candidates(page)).toHaveText(names.join(" "));
+  await expect(yes).toBeFocused();
+
+  // 改めて確定した際のキーリピートでも、同じ結果を重複登録しない。
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  await expect(dialog.locator("p")).not.toBeVisible();
+  await expect(selected(page)).toHaveText(result![1]);
+  await expect(candidates(page)).toHaveText(
+    names.filter((name) => name !== result![1]).join(" ")
+  );
+  await expect(start).toBeVisible();
+});
+
 test("除外設定は再読み込み後も維持され、抽選候補に含まれない", async ({
   page,
 }) => {
