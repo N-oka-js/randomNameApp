@@ -74,7 +74,7 @@ const NewListCreator: React.FC<NewListCreatorProps> = ({
         names[list.id] = list.title;
       }
       return names;
-    }, {} || {})
+    }, {})
   );
 
   const [newListNames, setNewListNames] = useState({ ...origListNames });
